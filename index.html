@@ -31,8 +31,9 @@ h3{font-size:1.1em;margin:22px 0 4px;padding-left:8px;border-left:8px solid var(
 .lbl{font-weight:700;margin:12px 0 6px}
 .card{background:var(--card);border:3px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:12px}
 .opts{display:flex;flex-wrap:wrap;gap:10px}
-.opt{flex:1 1 28%;min-width:84px;min-height:64px;border:3px solid var(--bd);background:#fff;border-radius:18px;font:inherit;padding:8px;color:var(--fg);cursor:pointer}
+.opt{flex:1 1 28%;min-width:84px;min-height:64px;border:3px solid var(--bd);background:#fff;border-radius:18px;font:inherit;line-height:1.3;padding:8px 6px;color:var(--fg);cursor:pointer}
 .opt.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.opts.col2 .opt{flex:1 1 45%}
 .btn{display:block;width:100%;border:0;border-radius:20px;background:var(--ok);color:#fff;font:inherit;font-weight:700;padding:18px;margin-top:14px;cursor:pointer}
 .btn.gray{background:#4b5563}
 .btn.danger{background:#b42318}
@@ -121,6 +122,14 @@ const FAT = ["元気 😊", "ふつう 🙂", "すこし疲れ 😓", "しんど
 const YN = ["できた ⭕", "今日はなし ➖"];
 const WALK = ["なし", "5分", "10分", "15分", "20分", "30分以上"];
 const PHRASES = ["よく眠れた", "よく食べられた", "少しふらついた", "痛みがある"];
+const OPT_HTML = {
+  "今日はなし ➖": "今日は<br>なし ➖",
+  "すこし疲れ 😓": "すこし<br>疲れ 😓",
+  "30分以上": "30分<br>以上",
+  "よく眠れた": "よく<br>眠れた",
+  "よく食べられた": "よく<br>食べられた",
+  "少しふらついた": "少し<br>ふらついた"
+};
 const VID_EMOJI = { e1: "🪑", e2: "🦶", e3: "🚶", e4: "🦵" };
 
 const $ = s => document.querySelector(s);
@@ -214,18 +223,18 @@ function rolePicker() {
     `<button class="sm" data-act="close" style="margin-top:12px">もどる</button>`);
 }
 
-function opts(k, list) {
-  return `<div class="opts">${list.map(v => `<button class="opt ${rec[k] === v ? "on" : ""}" data-act="pick" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div>`;
+function opts(k, list, cls = "") {
+  return `<div class="opts ${cls}">${list.map(v => `<button class="opt ${rec[k] === v ? "on" : ""}" data-act="pick" data-k="${k}" data-v="${v}">${OPT_HTML[v] || v}</button>`).join("")}</div>`;
 }
 
 function recView() {
   return `<h3>今日の日常</h3>` + DAILY.map(([k, l]) => `<div class="lbl">${l}</div>${opts(k, YN)}`).join("") +
-    `<div class="lbl">😊 身体の調子</div>${opts("fat", FAT)}` +
+    `<div class="lbl">😊 身体の調子</div>${opts("fat", FAT, "col2")}` +
     `<h3>今日の運動</h3><div class="lbl">💪 自主トレ</div>` + data.menu.map(m =>
       `<div class="card"><div class="exh"><b>${esc(m.name)}</b><button class="sm" data-act="watch" data-id="${m.id}">▶ 動画を見る</button></div>` +
       `<div class="slots">${SLOTS.map(s => { const k = m.id + ":" + s, on = rec.ex.includes(k); return `<button class="slot ${on ? "on" : ""}" data-act="ex" data-id="${k}">${s}<br>${on ? "💮" : "□"}</button>`; }).join("")}</div></div>`).join("") +
     `<div class="lbl">🚶 散歩</div>${opts("walk", WALK)}` +
-    `<h3>ひと言</h3><div class="opts">${PHRASES.map(p => `<button class="opt ${rec.phrases.includes(p) ? "on" : ""}" data-act="phrase" data-v="${p}">${p}</button>`).join("")}</div>` +
+    `<h3>ひと言</h3><div class="opts col2">${PHRASES.map(p => `<button class="opt ${rec.phrases.includes(p) ? "on" : ""}" data-act="phrase" data-v="${p}">${OPT_HTML[p] || p}</button>`).join("")}</div>` +
     `<textarea id="free" placeholder="しゃべって入力もできます">${esc(rec.free)}</textarea>` +
     `<button class="btn" data-act="sendRec">これで記録をおくる</button>`;
 }
