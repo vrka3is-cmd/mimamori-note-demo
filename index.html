@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c63">
+<title>みまもりノート（体験デモ版）</title>
+<style>
+:root{--bg:#f4f8f7;--fg:#1c2b2d;--pri:#0f5c63;--ok:#157347;--card:#fff;--bd:#c9d9d7;--line:#06c755;color-scheme:light}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--fg);font-size:18px;line-height:1.5;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.gm{font-size:26px}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--pri);color:#fff}
+header b{flex:1;white-space:nowrap;font-size:19px}
+header button{border:0;border-radius:12px;color:#fff;cursor:pointer;font-family:inherit}
+.swbtn{background:#fff;color:var(--pri);font-weight:700;font-size:14px;padding:7px 11px;white-space:nowrap}
+.gear{font-size:22px;background:#ffffff33;padding:5px 9px;line-height:1}
+.demo-bar{background:#e6f2f1;border-bottom:2px solid var(--bd);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#1c2b2d}
+.demo-bar .tag{background:var(--pri);color:#fff;font-weight:700;padding:2px 8px;border-radius:20px;font-size:12px}
+.demo-bar button{background:#fff;border:1.5px solid #9bb7b4;border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--fg);cursor:pointer}
+.demo-bar button:active{background:#d9eeee}
+main{padding:12px;max-width:720px;margin:auto}
+.goal{background:#fff4d6;border:4px solid #e9a820;border-radius:26px;padding:16px 18px;margin-bottom:14px}
+.goal small{display:block;font-weight:700}
+.goal p{margin:4px 0 0;font-size:1.25em;font-weight:700}
+.alerts{display:grid;gap:10px;margin-bottom:12px}
+.abtn{border:0;border-radius:24px;padding:16px;font-size:1em;font-weight:700;color:#fff;min-height:72px;cursor:pointer}
+.a1{background:#8a4b08}.a2{background:#1d4ed8}.a3{background:#b42318}
+h2{font-size:1.05em;margin:20px 0 8px}
+h3{font-size:1.1em;margin:22px 0 4px;padding-left:8px;border-left:8px solid var(--pri)}
+.lbl{font-weight:700;margin:12px 0 6px}
+.card{background:var(--card);border:3px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{flex:1 1 28%;min-width:84px;min-height:64px;border:3px solid var(--bd);background:#fff;border-radius:18px;font:inherit;padding:8px;color:var(--fg);cursor:pointer}
+.opt.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:20px;background:var(--ok);color:#fff;font:inherit;font-weight:700;padding:18px;margin-top:14px;cursor:pointer}
+.btn.gray{background:#4b5563}
+.btn.danger{background:#b42318}
+.sm{border:2px solid var(--bd);background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-size:.75em;color:var(--fg);margin:4px 6px 0 0;cursor:pointer}
+textarea,input,select{width:100%;font:inherit;padding:10px;border:2px solid var(--bd);border-radius:12px;margin:4px 0;background:#fff;color:var(--fg)}
+textarea{min-height:110px}
+.fm textarea{min-height:70px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:3px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;border:0;background:none;padding:8px 2px;font:inherit;font-size:.7em;color:var(--fg);cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:1.8em;line-height:1.2}
+nav button.on{background:#d9eeee;color:var(--pri);font-weight:700}
+.gm nav button{font-size:.62em;white-space:nowrap}
+#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.box{background:#fff;border-radius:28px;padding:24px;width:100%;max-width:480px;text-align:center;font-size:18px}
+.box h2{margin-top:0}
+/* LINE風通知バナー */
+#line-pop{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(94vw,460px);background:#fff;border-radius:18px;box-shadow:0 10px 30px #0004;border-left:8px solid var(--line);padding:12px 14px;z-index:40;font-size:14px;line-height:1.5;color:#1c2b2d;cursor:pointer;animation:popIn .25s ease-out}
+#line-pop.is-alert{border-left-color:#b42318;background:#fff5f5}
+#line-pop .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-weight:700;font-size:12px;color:#059e43}
+#line-pop.is-alert .lh{color:#b42318}
+#line-pop .lb{white-space:pre-wrap;font-size:14px}
+#line-pop .lf{margin-top:6px;font-size:11px;color:#64748b;text-align:right}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.alert-item{border-left:10px solid #b42318}
+.alert-item.done{border-left-color:var(--ok)}
+.rec b{color:var(--pri)}
+.muted{color:#52666a;font-size:.78em}
+.exh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.exh b{flex:1 1 100%;white-space:nowrap}
+.slots{display:flex;gap:8px;margin-top:8px}
+.slot{flex:1;min-height:76px;border:3px solid var(--bd);background:#fff;border-radius:18px;font:inherit;color:var(--fg);cursor:pointer}
+.slot.on{background:#dff3e6;border-color:var(--ok);font-weight:700}
+/* デモ用・擬似リハビリ動画プレイヤー */
+.vid-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:4px 0}
+.vid-sim{margin-top:10px;background:#132a2e;color:#fff;border-radius:16px;padding:16px;text-align:center}
+.vid-stage{font-size:48px;line-height:1.2;margin:6px 0}
+.vid-stage.playing{animation:bounce .8s infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.vid-timer{font-size:22px;font-weight:700;letter-spacing:.05em}
+.vid-bar{height:8px;background:#ffffff33;border-radius:8px;overflow:hidden;margin:10px 0 12px}
+.vid-bar i{display:block;height:100%;background:#38d39f;width:0%;transition:width .25s linear}
+.vid-ctrl{border:0;border-radius:14px;background:#38d39f;color:#0d2b24;font:inherit;font-size:18px;font-weight:700;padding:10px 20px;cursor:pointer}
+.vid-note{font-size:13px;color:#b8d4d2;margin-top:10px}
+/* カレンダー */
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{text-align:center;font-size:.7em;font-weight:700;padding:2px}
+.cd{min-height:64px;background:#fff;border:2px solid var(--bd);border-radius:8px;padding:2px;font-size:.7em;overflow:hidden;cursor:pointer}
+.cd.e{background:none;border:0;cursor:default}
+.cd.today span{background:var(--pri);color:#fff;border-radius:10px;padding:0 5px}
+.cd.sel{border-color:#e9a820;background:#fff4d6}
+.ch{display:block;font-style:normal;font-size:.85em;border-radius:4px;padding:0 2px;margin-top:1px;line-height:1.25;word-break:keep-all;overflow:hidden;color:#fff}
+.t0{background:#0f5c63}.t1{background:#8a4b08}.t2{background:#b42318}.t3{background:#52666a}
+.more{font-style:normal;font-size:.8em;color:#52666a}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <b id="title">みまもりノート</b>
+  <button class="swbtn" id="quickSw" data-act="quickSwitch"></button>
+  <button class="gear" data-act="role" aria-label="役割を切り替える">⚙️</button>
+</header>
+<div class="demo-bar">
+  <span class="tag" id="roleTag">体験デモ</span>
+  <button data-act="testRemind">📩 18時LINE体験</button>
+  <button data-act="resetDemo">↺ 初期化</button>
+</div>
+<main id="main"></main>
+<nav id="tabs"></nav>
+<div id="modal" hidden></div>
+<div id="line-pop" hidden data-act="closeLine"></div>
+
+<script>
+// ===== カスタマイズ設定（ここを変えるだけで家族仕様になります） =====
+const ROLES = { grandma: "おばあちゃん", father: "長男", uncle: "次男", pt: "孫" };
+const VISITORS = ["長男", "次男", "孫", "その他", "なし"];
+const TYPES = ["訪問", "デイサービス", "受診", "その他"];
+const TICON = { 訪問: "🏠", デイサービス: "🚌", 受診: "🏥", その他: "📌" };
+const TSHORT = { デイサービス: "デイ", 受診: "受診", その他: "他" };
+const SLOTS = ["朝", "昼", "晩"];
+const DAILY = [["bath", "🛁 入浴"], ["shop", "🛒 買い物"], ["clean", "🧹 掃除"], ["laundry", "👕 洗濯"], ["cook", "🍳 調理"]];
+const ALERTS = ["しんどい", "電話してほしい", "病院いきたい"];
+const ALERT_ICON = ["😣", "📞", "🏥"];
+const FAT = ["元気 😊", "ふつう 🙂", "すこし疲れ 😓", "しんどい 😣"];
+const YN = ["できた ⭕", "今日はなし ➖"];
+const WALK = ["なし", "5分", "10分", "15分", "20分", "30分以上"];
+const PHRASES = ["よく眠れた", "よく食べられた", "少しふらついた", "痛みがある"];
+const VID_EMOJI = { e1: "🪑", e2: "🦶", e3: "🚶", e4: "🦵" };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const md = s => { const d = new Date(s + "T00:00"); return `${d.getMonth() + 1}/${d.getDate()}(${"日月火水木金土"[d.getDay()]})`; };
+const dayLabel = s => s === addDays(0) ? "今日 " : s === addDays(1) ? "明日 " : "";
+const hm = ts => { const d = new Date(ts); return `${md(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const freshRec = () => ({ ex: [], walk: "", bath: "", shop: "", clean: "", laundry: "", cook: "", fat: "", phrases: [], free: "" });
+const sym = v => v ? (v.split(" ")[1] || v) : "-";
+const vt = v => v.type || "訪問";
+const st = v => (/^\d{1,2}:\d{2}/.exec(v.time || "") || [""])[0];
+const chip = v => (vt(v) === "訪問" ? (v.who && v.who !== "なし" ? v.who : "訪問") : (TSHORT[vt(v)] || vt(v))) + (st(v) ? " " + st(v) : "");
+const vlabel = v => vt(v) === "訪問" ? `${v.who}が来ます（${v.purpose}）` : `${vt(v)}：${v.purpose}${v.who && v.who !== "なし" ? `（付き添い：${v.who}）` : ""}`;
+
+// ===== 初期ダミーデータ =====
+function seed() {
+  const ago = d => new Date(Date.now() - d * 864e5).toISOString(), OK = "できた ⭕", NO = "今日はなし ➖";
+  const R = (d, bath, shop, clean, laundry, cook, fat, ex, walk, note) => ({ ts: ago(d), date: addDays(-d), bath, shop, clean, laundry, cook, fat, ex, walk, note, by: "grandma" });
+  const V = (id, type, d, time, who, purpose, memo = "", by = "pt") => ({ id, type, date: addDays(d), time, who, purpose, memo, by, ts: ago(0) });
+  return {
+    goal: "毎日、家のまわりを5分あるこう",
+    menu: [
+      { id: "e1", name: "いすから立ちすわり", points: "10回。ゆっくり立って、ゆっくり座る" },
+      { id: "e2", name: "かかと上げ", points: "10回。机につかまって、かかとを上げる" },
+      { id: "e3", name: "足ぶみ", points: "30秒。ももを軽く上げる" },
+      { id: "e4", name: "ひざのばし", points: "左右10回。いすに座ってひざをのばす" }
+    ],
+    records: [
+      R(1, OK, NO, OK, OK, OK, "ふつう 🙂", ["e1:朝", "e2:朝", "e3:昼", "e1:晩", "e2:晩"], "10分", "よく眠れた"),
+      R(2, OK, OK, NO, OK, OK, "元気 😊", ["e1:朝", "e2:朝", "e3:朝", "e4:昼", "e1:晩", "e2:晩", "e3:晩"], "15分", "よく食べられた"),
+      R(3, NO, NO, OK, NO, OK, "すこし疲れ 😓", ["e1:朝", "e3:晩"], "5分", "少しふらついた"),
+      R(4, OK, OK, OK, OK, NO, "ふつう 🙂", ["e1:朝", "e2:昼", "e1:晩"], "10分", "よく眠れた"),
+      R(5, OK, NO, OK, OK, OK, "元気 😊", ["e1:朝", "e2:朝", "e3:昼", "e4:昼", "e1:晩", "e2:晩"], "20分", "よく食べられた")
+    ],
+    visits: [
+      V("v1", "訪問", -2, "10:00〜", ROLES.pt, "訪問リハ", "立ち上がりが安定してきました。次回は歩く距離を少し伸ばします。"),
+      V("v2", "訪問", 1, "14:00〜", ROLES.father, "買い物同行", "", "father"),
+      V("v3", "デイサービス", 2, "9:00〜16:00", "なし", "送迎あり"),
+      V("v4", "訪問", 3, "10:00〜", ROLES.pt, "訪問リハ"),
+      V("v5", "受診", 5, "10:30〜", ROLES.uncle, "病院", "", "uncle"),
+      V("v6", "訪問", 7, "15:00〜", "ヘルパーさん", "生活援助"),
+      V("v7", "デイサービス", 9, "9:00〜16:00", "なし", "送迎あり"),
+      V("v8", "訪問", 12, "13:00〜", ROLES.uncle, "お墓まいり同行", "", "uncle")
+    ],
+    alerts: [
+      { ts: ago(2), type: "電話してほしい", status: "対応済" },
+      { ts: new Date(Date.now() - 3 * 36e5).toISOString(), type: "しんどい", status: "未対応" }
+    ]
+  };
+}
+
+// サンドボックス環境（Claude Artifact等）でも落ちない安全なストレージ管理
+const STORE_KEY = "mimamori_demo_v2";
+let memDb = null;
+function loadDb() {
+  try { const s = localStorage.getItem(STORE_KEY); if (s) return JSON.parse(s); } catch (e) {}
+  if (!memDb) memDb = seed();
+  return memDb;
+}
+function saveDb(db) {
+  memDb = db;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+}
+
+let cal = new Date(new Date().getFullYear(), new Date().getMonth(), 1), sel = addDays(0);
+let role = "grandma", lastFamily = "father", tab = "rec", data = loadDb(), rec = freshRec(), vf = null, openVid = null;
+let vidTimer = null, vidSec = 0;
+
+function stopVid() { if (vidTimer) { clearInterval(vidTimer); vidTimer = null; } vidSec = 0; }
+
+// ===== LINE風通知プレビュー =====
+let lineTimer = null;
+function showLine(target, text, isAlert = false) {
+  const el = $("#line-pop");
+  el.className = isAlert ? "is-alert" : "";
+  el.innerHTML = `<div class="lh"><span>💬 LINE通知プレビュー（${esc(target)}）</span><span>たった今</span></div>` +
+    `<div class="lb">${esc(text)}</div><div class="lf">タップで閉じる</div>`;
+  el.hidden = false;
+  clearTimeout(lineTimer);
+  lineTimer = setTimeout(() => { el.hidden = true; }, 6000);
+}
+
+function modal(html) { const m = $("#modal"); m.innerHTML = html ? `<div class="box">${html}</div>` : ""; m.hidden = !html; }
+
+function rolePicker() {
+  modal(`<h2>表示する役割を選ぶ</h2><p class="muted">実際の運用では各端末で初回に1度だけ選びます</p>` +
+    Object.entries(ROLES).map(([k, v]) => `<button class="btn ${k === "grandma" ? "" : "gray"}" data-act="setRole" data-v="${k}">${v}${k === "grandma" ? "（本人用）" : "（家族用）"}</button>`).join("") +
+    `<button class="sm" data-act="close" style="margin-top:12px">もどる</button>`);
+}
+
+function opts(k, list) {
+  return `<div class="opts">${list.map(v => `<button class="opt ${rec[k] === v ? "on" : ""}" data-act="pick" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div>`;
+}
+
+function recView() {
+  return `<h3>今日の日常</h3>` + DAILY.map(([k, l]) => `<div class="lbl">${l}</div>${opts(k, YN)}`).join("") +
+    `<div class="lbl">😊 身体の調子</div>${opts("fat", FAT)}` +
+    `<h3>今日の運動</h3><div class="lbl">💪 自主トレ</div>` + data.menu.map(m =>
+      `<div class="card"><div class="exh"><b>${esc(m.name)}</b><button class="sm" data-act="watch" data-id="${m.id}">▶ 動画を見る</button></div>` +
+      `<div class="slots">${SLOTS.map(s => { const k = m.id + ":" + s, on = rec.ex.includes(k); return `<button class="slot ${on ? "on" : ""}" data-act="ex" data-id="${k}">${s}<br>${on ? "💮" : "□"}</button>`; }).join("")}</div></div>`).join("") +
+    `<div class="lbl">🚶 散歩</div>${opts("walk", WALK)}` +
+    `<h3>ひと言</h3><div class="opts">${PHRASES.map(p => `<button class="opt ${rec.phrases.includes(p) ? "on" : ""}" data-act="phrase" data-v="${p}">${p}</button>`).join("")}</div>` +
+    `<textarea id="free" placeholder="しゃべって入力もできます">${esc(rec.free)}</textarea>` +
+    `<button class="btn" data-act="sendRec">これで記録をおくる</button>`;
+}
+
+function vidView() {
+  return `<h2>📺 リハビリ動画</h2>` + data.menu.map(m => {
+    const open = openVid === m.id, playing = open && !!vidTimer, pct = Math.min(100, Math.round((vidSec / 15) * 100));
+    return `<div class="card"><div class="vid-head" data-act="vtoggle" data-id="${m.id}"><b>${esc(m.name)}</b><span>${open ? "▲" : "▼"}</span></div>` +
+      (open ? `<div class="vid-sim"><div class="vid-stage ${playing ? "playing" : ""}">${VID_EMOJI[m.id] || "💪"}</div>` +
+        `<div class="vid-timer">${playing ? `再生中：${vidSec} / 15秒` : "15秒お手本ガイド（デモ）"}</div>` +
+        `<div class="vid-bar"><i style="width:${pct}%"></i></div>` +
+        `<button class="vid-ctrl" data-act="vplay">${playing ? "■ 止める" : "▶ 15秒ガイドを再生"}</button>` +
+        `<div class="vid-note">※本番版ではここに撮影した15秒動画（MP4）が自動ループ再生されます</div></div>` +
+        `<p style="margin:10px 0 0"><b>ポイント：</b>${esc(m.points)}</p>` : "") + `</div>`;
+  }).join("");
+}
+
+function upcoming() { return [...data.visits].filter(v => v.date >= addDays(0)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); }
+
+function schView() {
+  const l = upcoming();
+  return `<h2>📅 これからの予定</h2>` + (l.length ? l.map(v => `<div class="card">${TICON[vt(v)]} <b>${dayLabel(v.date)}${md(v.date)} ${esc(v.time)}</b><br>${esc(vlabel(v))}</div>`).join("") : `<div class="card">予定はまだありません</div>`);
+}
+
+function dashView() {
+  const al = [...data.alerts].reverse().slice(0, 5), rs = [...data.records].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 14);
+  return `<h2>🚨 アラート</h2>` + (al.length ? al.map(a => `<div class="card alert-item ${a.status === "対応済" ? "done" : ""}"><b>${esc(a.type)}</b><br>${hm(a.ts)} ${esc(a.status)}${a.status !== "対応済" ? `<br><button class="sm" data-act="ack" data-ts="${a.ts}">対応済みにする</button>` : ""}</div>`).join("") : `<div class="card">アラートはありません</div>`) +
+    `<h2>📝 日々の記録</h2>` + (rs.length ? rs.map(r => `<div class="card rec"><b>${md(r.date)}</b> 調子：${esc(r.fat || "-")}<br>入浴${sym(r.bath)} 買い物${sym(r.shop)} 掃除${sym(r.clean)} 洗濯${sym(r.laundry)} 調理${sym(r.cook)}<br>自主トレ：${(r.ex || []).length}/${data.menu.length * 3} 散歩：${esc(r.walk || "-")}<br><span class="muted">${esc(r.note)}</span></div>`).join("") : `<div class="card">記録はまだありません</div>`);
+}
+
+function calView() {
+  const y = cal.getFullYear(), m = cal.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), by = {};
+  data.visits.forEach(v => (by[v.date] = by[v.date] || []).push(v));
+  let c = ""; for (let i = 0; i < first; i++) c += `<div class="cd e"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const s = `${y}-${pad(m + 1)}-${pad(d)}`, ev = (by[s] || []).sort((a, b) => a.time.localeCompare(b.time));
+    c += `<div class="cd ${s === addDays(0) ? "today" : ""} ${s === sel ? "sel" : ""}" data-act="day" data-v="${s}"><span>${d}</span>${ev.slice(0, 3).map(v => `<i class="ch t${TYPES.indexOf(vt(v))}">${esc(chip(v))}</i>`).join("")}${ev.length > 3 ? `<i class="more">+${ev.length - 3}</i>` : ""}</div>`;
+  }
+  return `<div class="calhead"><button class="sm" data-act="mon" data-v="-1">◀ 前の月</button><b>${y}年${m + 1}月</b><button class="sm" data-act="mon" data-v="1">次の月 ▶</button></div><div class="cal">${[..."日月火水木金土"].map(w => `<div class="wd">${w}</div>`).join("")}${c}</div><p class="muted">🏠訪問（来る人の名前） 🚌デイ 🏥受診 📌その他 ／日付をタップして選択</p>`;
+}
+
+function planView() {
+  const v = vf ? data.visits.find(x => x.id === vf) : null, f = v || { type: "訪問", time: "", who: VISITORS[0], purpose: "" };
+  const known = VISITORS.includes(f.who), cur = known ? f.who : "その他";
+  const day = data.visits.filter(x => x.date === sel).sort((a, b) => a.time.localeCompare(b.time));
+  return calView() + `<div class="card"><b>${md(sel)} ${v ? "の予定を直す" : "に予定を入れる"}</b>
+    <select id="vy">${TYPES.map(t => `<option ${t === vt(f) ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <input id="vt" placeholder="時間帯（例 14:00〜15:00）" value="${esc(f.time)}">
+    <select id="vw">${VISITORS.map(w => `<option ${w === cur ? "selected" : ""}>${w}</option>`).join("")}</select>
+    <input id="vwo" placeholder="名前など（例 ヘルパーさん）" value="${known ? "" : esc(f.who)}" ${cur === "その他" ? "" : "hidden"}>
+    <input id="vp" placeholder="内容（例 買い物同行／病院名）" value="${esc(f.purpose)}">
+    <div class="muted">来る人・付き添い：デイサービスなどで家族が関わらないときは「なし」</div>
+    <button class="btn" data-act="saveVisit">保存して家族に知らせる</button>${v ? `<button class="btn gray" data-act="cancelEdit">やめる</button>` : ""}</div>` +
+    `<h2>${md(sel)}の予定とメモ</h2>` + (day.length ? day.map(x => `<div class="card">${TICON[vt(x)]} <b>${esc(x.time)}</b> ${esc(vt(x))}／${esc(x.who)}／${esc(x.purpose)}<br>
+    <button class="sm" data-act="edit" data-id="${x.id}">直す</button><button class="sm" data-act="del" data-id="${x.id}">消す</button>
+    <textarea id="m-${x.id}" placeholder="訪問後の様子メモ">${esc(x.memo)}</textarea><button class="sm" data-act="memo" data-id="${x.id}">メモを保存</button></div>`).join("") : `<div class="card">この日の予定はありません</div>`);
+}
+
+function render() {
+  const g = role === "grandma";
+  document.body.className = g ? "gm" : "fm";
+  $("#quickSw").textContent = g ? "👨‍👩‍👧 家族画面へ" : "👵 本人画面へ";
+  $("#roleTag").textContent = `表示中：${ROLES[role]}（${g ? "本人用" : "家族用"}）`;
+  const tabs = g ? [["rec", "📝", "きょうの記録"], ["vid", "📺", "リハビリ動画"], ["sch", "📅", "だれが来る？"]] : [["dash", "📊", "状況"], ["plan", "📅", "予定・メモ"]];
+  if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
+  $("#tabs").innerHTML = tabs.map(t => `<button class="${t[0] === tab ? "on" : ""}" data-act="tab" data-v="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join("");
+  let h = "";
+  if (g) {
+    h = `<div class="goal"><small>🌟 今月の目標</small><p>${esc(data.goal)}</p></div>` +
+      `<div class="alerts">${ALERTS.map((a, i) => `<button class="abtn a${i + 1}" data-act="alert" data-v="${a}">${ALERT_ICON[i]} ${a}</button>`).join("")}</div>`;
+    h += tab === "rec" ? recView() : tab === "vid" ? vidView() : schView();
+  } else h = tab === "dash" ? dashView() : planView();
+  $("#main").innerHTML = h;
+}
+
+// ===== 操作イベント =====
+document.addEventListener("change", e => { if (e.target.id === "vw") { const o = $("#vwo"); o.hidden = e.target.value !== "その他"; if (!o.hidden) o.focus(); } });
+document.addEventListener("input", e => { if (e.target.id === "free") rec.free = e.target.value; });
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const a = t.dataset.act, id = t.dataset.id, v = t.dataset.v, me = ROLES[role], now = new Date().toISOString();
+  if (a === "closeLine") { $("#line-pop").hidden = true; return; }
+  if (a === "role") return rolePicker();
+  if (a === "close") return modal("");
+  if (a === "quickSwitch") {
+    stopVid();
+    role = role === "grandma" ? lastFamily : "grandma";
+    tab = null; vf = null; scrollTo(0, 0); return render();
+  }
+  if (a === "setRole") {
+    stopVid();
+    role = v; if (v !== "grandma") lastFamily = v;
+    tab = null; vf = null; modal(""); scrollTo(0, 0); return render();
+  }
+  if (a === "resetDemo") {
+    stopVid();
+    data = seed(); saveDb(data); rec = freshRec(); vf = null; openVid = null;
+    showLine("デモ操作", "初期ダミーデータに戻しました。");
+    return render();
+  }
+  if (a === "testRemind") {
+    const tom = addDays(1), list = data.visits.filter(x => x.date === tom).sort((x, y) => x.time.localeCompare(y.time));
+    const msg = list.length
+      ? list.map(x => `明日 ${md(x.date)} ${x.time}\n${vlabel(x)}`).join("\n\n")
+      : `明日（${md(tom)}）の予定は登録されていません。\n※家族画面のカレンダーから明日の予定を入れると、ここに反映されます。`;
+    return showLine(`${ROLES.grandma}の1対1 LINE・毎日18時自動配信`, msg);
+  }
+  if (a === "tab") { stopVid(); tab = v; scrollTo(0, 0); return render(); }
+  if (a === "ex") { rec.ex = rec.ex.includes(id) ? rec.ex.filter(x => x !== id) : [...rec.ex, id]; return render(); }
+  if (a === "pick") { rec[t.dataset.k] = rec[t.dataset.k] === v ? "" : v; return render(); }
+  if (a === "phrase") { rec.phrases = rec.phrases.includes(v) ? rec.phrases.filter(x => x !== v) : [...rec.phrases, v]; return render(); }
+  if (a === "watch") { stopVid(); tab = "vid"; openVid = id; scrollTo(0, 0); return render(); }
+  if (a === "vtoggle") { stopVid(); openVid = openVid === id ? null : id; return render(); }
+  if (a === "vplay") {
+    if (vidTimer) { stopVid(); return render(); }
+    vidSec = 1;
+    vidTimer = setInterval(() => { vidSec = vidSec >= 15 ? 1 : vidSec + 1; render(); }, 1000);
+    return render();
+  }
+  if (a === "alert") return modal(`<h2>家族に知らせますか？</h2><p style="font-size:1.3em"><b>「${esc(v)}」</b></p><button class="btn danger" data-act="alertYes" data-v="${esc(v)}">はい、知らせる</button><button class="btn gray" data-act="close">やめる</button>`);
+  if (a === "alertYes") {
+    modal("");
+    data.alerts.push({ ts: now, type: v, status: "未対応" }); saveDb(data);
+    showLine("家族グループLINE", `🚨【要確認】${ROLES.grandma}から「${v}」`, true);
+    return render();
+  }
+  if (a === "sendRec") {
+    const note = [...rec.phrases, rec.free].filter(Boolean).join("、");
+    const r = { ts: now, date: iso(new Date()), bath: rec.bath, shop: rec.shop, clean: rec.clean, laundry: rec.laundry, cook: rec.cook, fat: rec.fat, ex: rec.ex, walk: rec.walk, note, by: role };
+    data.records.push(r); saveDb(data);
+    const total = data.menu.length * 3, warn = String(r.fat).includes("しんどい");
+    const msg = `📝 ${ROLES.grandma}の記録が届きました${warn ? "【体調注意】" : ""}\n` +
+      `入浴${sym(r.bath)} 買い物${sym(r.shop)} 掃除${sym(r.clean)} 洗濯${sym(r.laundry)} 調理${sym(r.cook)}\n` +
+      `調子：${r.fat || "-"}／自主トレ：${r.ex.length}/${total}／散歩：${r.walk || "-"}` + (r.note ? `\n「${r.note}」` : "");
+    showLine("家族グループLINE", msg, warn);
+    rec = freshRec(); scrollTo(0, 0); return render();
+  }
+  if (a === "ack") {
+    const target = data.alerts.find(x => x.ts === t.dataset.ts);
+    if (target) { target.status = "対応済"; saveDb(data); showLine("家族グループLINE", `✅ ${me}が「${target.type}」を対応済みにしました`); }
+    return render();
+  }
+  if (a === "day") { sel = v; vf = null; return render(); }
+  if (a === "mon") { cal = new Date(cal.getFullYear(), cal.getMonth() + +v, 1); return render(); }
+  if (a === "saveVisit") {
+    const visit = { id: vf, date: sel, type: $("#vy").value, time: $("#vt").value.trim() || "時間未定", who: $("#vw").value === "その他" ? ($("#vwo").value.trim() || "その他") : $("#vw").value, purpose: $("#vp").value.trim() || "予定" };
+    const i = vf ? data.visits.findIndex(x => x.id === vf) : -1;
+    if (i >= 0) data.visits[i] = { ...data.visits[i], ...visit, by: role, ts: now };
+    else data.visits.push({ ...visit, id: "v" + Date.now(), memo: "", by: role, ts: now });
+    saveDb(data); vf = null;
+    showLine("家族グループLINE", `📅 ${me}が${visit.type}の予定を${i >= 0 ? "更新" : "登録"}しました\n${md(visit.date)} ${visit.time} ${visit.who !== "なし" ? visit.who + "／" : ""}${visit.purpose}`);
+    return render();
+  }
+  if (a === "edit") { vf = id; sel = data.visits.find(x => x.id === id).date; cal = new Date(+sel.slice(0, 4), +sel.slice(5, 7) - 1, 1); render(); return scrollTo(0, 0); }
+  if (a === "cancelEdit") { vf = null; return render(); }
+  if (a === "del") return modal(`<h2>この予定を消しますか？</h2><button class="btn danger" data-act="delYes" data-id="${esc(id)}">はい、消す</button><button class="btn gray" data-act="close">やめる</button>`);
+  if (a === "delYes") {
+    modal("");
+    const target = data.visits.find(x => x.id === id);
+    data.visits = data.visits.filter(x => x.id !== id); saveDb(data);
+    if (target) showLine("家族グループLINE", `📅 ${me}が予定を削除しました：${md(target.date)} ${target.who}`);
+    return render();
+  }
+  if (a === "memo") {
+    const target = data.visits.find(x => x.id === id), memo = $(`#m-${id}`).value;
+    if (target) { target.memo = memo; target.by = role; target.ts = now; saveDb(data); showLine("家族グループLINE", `📝 ${me}が訪問メモを投稿しました（${md(target.date)}）\n${memo || "（メモを空にしました）"}`); }
+    return render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
